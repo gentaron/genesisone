@@ -1,23 +1,13 @@
-# genesisone
+# Genesis Vault 出版案内
 
-> A HTML project by gentaron
+## 対象
 
-## Overview
+Genesis Vault の記事と関連情報を案内する静的サイトです。
 
-This is a HTML project. Please see the source code for details.
+## 構成
 
-## Tech Stack
+index.html が閲覧入口です。配信設定は netlify.toml に記載しています。
 
-- Language: HTML, TOML
-- Architecture: flat
+## ライセンス
 
-## Getting Started
-
-```bash
-git clone https://github.com/gentaron/genesisone.git
-cd genesisone
-```
-
-## License
-
-MIT
+[MIT ライセンス](LICENSE)を参照してください。
