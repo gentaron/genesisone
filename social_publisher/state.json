@@ -5,9 +5,9 @@
         "key": "n34ab1010514e",
         "date": "2026-12-26T10:13:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       }
     ]
