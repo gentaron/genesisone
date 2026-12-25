@@ -1,0 +1,60 @@
+name: Genesis Vault daily Buffer publisher
+on:
+  schedule:
+    # 00:17 MYT (01:17 JST). Buffer handles the actual random posting times.
+    - cron: '17 16 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Actually schedule posts in Buffer (unchecked = no mutation)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: genesis-vault-buffer-publisher
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: buffer-publisher-state
+          path: publisher-state
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline regression tests
+        run: python -m unittest social_publisher.test_publisher -v
+      - name: Plan or schedule through Buffer
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_ENABLED: ${{ vars.GROQ_ENABLED }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+          PAUSED: ${{ vars.BUFFER_PAUSED }}
+          NOTE_ARCHIVE_MAX_PAGE: ${{ vars.NOTE_ARCHIVE_MAX_PAGE || '300' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p publisher-state/social_publisher
+          state=publisher-state/social_publisher/state.json
+          if [[ "$PAUSED" == "true" ]]; then
+            echo "Publisher paused"; exit 0
+          fi
+          if [[ "$PUBLISH" == "true" ]]; then
+            if [[ -z "$BUFFER_API_KEY" ]]; then
+              echo "::warning::BUFFER_API_KEY is not configured; no posts created."
+              exit 0
+            fi
+            python social_publisher/publisher.py --state "$state" --publish --persist-git
+          else
+            python social_publisher/publisher.py --state "$state"
+          fi
