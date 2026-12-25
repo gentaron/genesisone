@@ -24,6 +24,10 @@ class PublisherTest(unittest.TestCase):
                     {"key":"invalid","name":"invalid"},
                     {"key":"n123456789abc","name":"paid","is_paid":True}]:
             self.assertIsNone(p.normalize(row))
+    def test_public_promotion_title_filter(self):
+        self.assertFalse(p.eligible_title('左手首を痛めた｜12月4日の日誌'))
+        self.assertFalse(p.eligible_title('12月4日の日誌'))
+        self.assertTrue(p.eligible_title('量子コンピューター開発日誌'))
     def test_slots_and_daily_cap(self):
         now=datetime(2026,12,26,0,17,tzinfo=p.MYT)
         rng=random.Random(2)
