@@ -89,11 +89,19 @@ def clean(value):
     parser.feed(str(value or "")[:24000])
     return re.sub(r"[\t\r ]+", " ", "".join(parser.parts)).strip()
 
+def eligible_title(title):
+    # Prefer evergreen public essays; avoid amplifying personal health/administrative diaries.
+    if re.search(r"手首を痛め|骨折|通院|診断|治療|病院|脱毛|服薬|健康診断|パスポート|就労ビザ|入出国|退職届|履歴書", title):
+        return False
+    if re.search(r"\d{1,2}月\d{1,2}日.{0,4}(日誌|日記)", title) and not re.search(r"開発日誌|研究日誌|実験日誌", title):
+        return False
+    return True
+
 def normalize(row):
     key = str(row.get("key") or "")
     title = clean(row.get("name") or row.get("title"))
     price = row.get("price")
-    if not NOTE_KEY.fullmatch(key) or not title or str(price or "0") not in ("0", "0.0"):
+    if not NOTE_KEY.fullmatch(key) or not title or not eligible_title(title) or str(price or "0") not in ("0", "0.0"):
         return None
     if row.get("is_paid") or row.get("isPaid") or row.get("is_limited") or row.get("isLimited"):
         return None
@@ -366,6 +374,8 @@ def main():
     fixture = json.loads(args.fixture.read_text()) if args.fixture else None
     candidates = discover(rng, used, fixture)
     rng.shuffle(candidates)
+    # Stable sort after shuffle: favor technology, science, and thoughtful essays without removing variety.
+    candidates.sort(key=lambda a: bool(re.search(r"AI|量子|技術|コンピュータ|哲学|科学|経済|SNS|ゲーム|宇宙|開発|思考|社会|未来", a["title"], re.I)), reverse=True)
     chosen = []
     for article in candidates[:12]:
         article = article if fixture else enrich(article)
