@@ -124,13 +124,77 @@ def rss_articles():
                 result.append(row)
     return result
 
-def discover(rng, used, fixture=None):
+
+# Page walk is a Markov-style exploration: local drift, occasional larger jumps,
+# and global restarts so older and newer regions are reachable.
+def archive_walk(rng, previous, max_page, steps=4):
+    cursor = previous if isinstance(previous, int) and 1 <= previous <= max_page else rng.randint(1, max_page)
+    pages = []
+    for _ in range(steps):
+        draw = rng.random()
+        if draw < 0.20:
+            cursor = rng.randint(1, max_page)
+        else:
+            step = rng.randint(12, 45) if draw < 0.35 else rng.randint(1, 8)
+            cursor += rng.choice((-1, 1)) * step
+            # Reflect at archive boundaries rather than trapping the walker there.
+            while cursor < 1 or cursor > max_page:
+                cursor = 2 - cursor if cursor < 1 else 2 * max_page - cursor
+        pages.append(cursor)
+    return pages, cursor
+
+TOPIC_PATTERNS = {
+    "ai": r"AI|LLM|人工知能|モデル|推論",
+    "computing": r"量子|計算|コンピュータ|GPU|CPU|暗号|半導体",
+    "science": r"数学|物理|宇宙|科学|生物|研究",
+    "society": r"経済|金融|仕事|社会|企業|SNS|政治|市場|ビジネス",
+    "philosophy": r"哲学|思考|認識|人生|未来|概念|倫理",
+    "culture": r"ゲーム|アニメ|創作|イラスト|読書|映画|旅行|世界観",
+    "development": r"開発|API|クラウド|GitHub|実装|プログラム",
+}
+
+def topic_of(article):
+    title = article["title"]
+    scores = {topic: len(re.findall(pattern, title, re.I)) for topic, pattern in TOPIC_PATTERNS.items()}
+    best = max(scores, key=scores.get)
+    return best if scores[best] else "other"
+
+def weighted_order(candidates, recent_topics, rng, limit=12):
+    """CPU text scoring + weighted random draws, never deterministic top-K."""
+    pool = list(candidates)
+    counts = Counter(recent_topics)
+    title_terms = {a["key"]: grams(a["title"]) for a in pool}
+    document_freq = Counter(term for terms in title_terms.values() for term in terms)
+    # Draw from a mixture of soft relevance/novelty and uniform exploration.
+    output = []
+    while pool and len(output) < limit:
+        weights = []
+        for a in pool:
+            topic = topic_of(a)
+            terms = title_terms[a["key"]]
+            novelty = sum(math.log(1 + len(title_terms) / document_freq[t]) for t in terms) / max(1, len(terms))
+            relevance = 1.5 if topic != "other" else 1.0
+            diversity = 1.0 / math.sqrt(1 + counts[topic])
+            wobble = rng.uniform(0.7, 1.3)
+            weights.append(relevance * diversity * (1 + 0.15 * novelty) * wobble)
+        total = sum(weights)
+        # 25% completely uniform exploration; no eligible article has zero probability.
+        mixture = [0.25 / len(pool) + 0.75 * w / total for w in weights]
+        picked = rng.choices(range(len(pool)), weights=mixture, k=1)[0]
+        article = pool.pop(picked)
+        output.append(article)
+        counts[topic_of(article)] += 1
+    return output
+
+def discover(rng, used, fixture=None, pages=None):
     if fixture is not None:
         return [x for row in fixture if (x := normalize(row)) and x["key"] not in used]
     # Bounded requests, sample deep archive pages and recent pages every day.
     # Unofficial public note list endpoint may change; fall back to standard RSS.
     max_page = max(10, min(650, int(os.environ.get("NOTE_ARCHIVE_MAX_PAGE", "300"))))
-    pages = [rng.randint(1, max_page) for _ in range(4)] + [1, 2]
+    if pages is None:
+        pages, _ = archive_walk(rng, None, max_page)
+    pages = list(pages) + [1, 2]
     found = {}
     for page in dict.fromkeys(pages):
         try:
@@ -372,10 +436,12 @@ def main():
         print("No safe slot available")
         return 0
     fixture = json.loads(args.fixture.read_text()) if args.fixture else None
-    candidates = discover(rng, used, fixture)
-    rng.shuffle(candidates)
-    # Stable sort after shuffle: favor technology, science, and thoughtful essays without removing variety.
-    candidates.sort(key=lambda a: bool(re.search(r"AI|量子|技術|コンピュータ|哲学|科学|経済|SNS|ゲーム|宇宙|開発|思考|社会|未来", a["title"], re.I)), reverse=True)
+    max_page = max(10, min(650, int(os.environ.get("NOTE_ARCHIVE_MAX_PAGE", "300"))))
+    pages, cursor = archive_walk(rng, state.get("archive_cursor"), max_page)
+    recent_topics = [entry.get("topic", "other") for date_key in sorted(state["days"])[-14:] for entry in state["days"][date_key] if entry.get("topic")]
+    candidates = discover(rng, used, fixture, pages=pages)
+    candidates = weighted_order(candidates, recent_topics, rng)
+    print(f"Archive random walk: {pages}; {len(candidates)} weighted candidates")
     chosen = []
     for article in candidates[:12]:
         article = article if fixture else enrich(article)
@@ -385,7 +451,7 @@ def main():
             break
     if not chosen:
         raise ApiError("No unused public article found; no posts created")
-    plan = [{"key": article["key"], "date": due.isoformat(),
+    plan = [{"key": article["key"], "topic": topic_of(article), "date": due.isoformat(),
              "posts": write_posts(article, optional_ai=args.publish),
              "status": {svc: "reserved" for svc in SERVICES}}
             for article, due in zip(chosen, slots)]
@@ -398,6 +464,7 @@ def main():
         return 0
     # Persist every reservation before the first network mutation. A crash/uncertain
     # result is deliberately not retried; this prioritizes no duplicate posting.
+    state["archive_cursor"] = cursor
     state["days"][day] = [{k: v for k, v in entry.items() if k != "posts"} for entry in plan]
     checkpoint(args.state, state, True)
     errors = False
