@@ -28,6 +28,31 @@ class PublisherTest(unittest.TestCase):
         self.assertFalse(p.eligible_title('左手首を痛めた｜12月4日の日誌'))
         self.assertFalse(p.eligible_title('12月4日の日誌'))
         self.assertTrue(p.eligible_title('量子コンピューター開発日誌'))
+    def test_random_walk_bounds_and_variation(self):
+        histories = []
+        for seed in range(50):
+            pages, cursor = p.archive_walk(random.Random(seed), 150, 300)
+            self.assertEqual(len(pages), 4)
+            self.assertTrue(all(1 <= v <= 300 for v in pages))
+            self.assertEqual(cursor, pages[-1])
+            histories.append(tuple(pages))
+        self.assertGreater(len(set(histories)), 40)
+        for seed in range(30):
+            pages, _ = p.archive_walk(random.Random(seed), 1, 10)
+            self.assertTrue(all(1 <= v <= 10 for v in pages))
+    def test_weighted_selection_is_not_top_k(self):
+        articles = [
+            {"key":"1","title":"AIモデルの研究"},
+            {"key":"2","title":"量子計算の実験"},
+            {"key":"3","title":"日常のささやかな発見"},
+        ]
+        first = {}
+        for seed in range(300):
+            result = p.weighted_order(articles, ["ai"] * 10, random.Random(seed))
+            self.assertEqual(len({x["key"] for x in result}), 3)
+            first[result[0]["key"]] = first.get(result[0]["key"], 0) + 1
+        self.assertEqual(set(first), {"1","2","3"})
+        self.assertGreater(first["2"], first["1"])
     def test_slots_and_daily_cap(self):
         now=datetime(2026,12,26,0,17,tzinfo=p.MYT)
         rng=random.Random(2)
