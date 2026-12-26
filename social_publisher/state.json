@@ -17,9 +17,9 @@
         "topic": "ai",
         "date": "2026-12-27T11:33:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       },
       {
@@ -27,9 +27,9 @@
         "topic": "other",
         "date": "2026-12-27T19:38:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       }
     ]
