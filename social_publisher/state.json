@@ -32,7 +32,29 @@
           "mastodon": "scheduled"
         }
       }
+    ],
+    "2026-12-28": [
+      {
+        "key": "n41e772eb408d",
+        "topic": "ai",
+        "date": "2026-12-28T09:43:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      },
+      {
+        "key": "n36d9d58e4df2",
+        "topic": "other",
+        "date": "2026-12-28T17:42:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      }
     ]
   },
-  "archive_cursor": 78
+  "archive_cursor": 55
 }
