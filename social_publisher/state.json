@@ -76,7 +76,29 @@
           "mastodon": "scheduled"
         }
       }
+    ],
+    "2026-12-31": [
+      {
+        "key": "nacf27b68806d",
+        "topic": "other",
+        "date": "2026-12-31T09:34:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      },
+      {
+        "key": "ncf502443f031",
+        "topic": "philosophy",
+        "date": "2026-12-31T20:19:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      }
     ]
   },
-  "archive_cursor": 77
+  "archive_cursor": 138
 }
