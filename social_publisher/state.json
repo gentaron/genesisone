@@ -98,7 +98,29 @@
           "mastodon": "scheduled"
         }
       }
+    ],
+    "2027-01-01": [
+      {
+        "key": "ne571a2a5c949",
+        "topic": "other",
+        "date": "2027-01-01T11:55:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      },
+      {
+        "key": "necff2d162017",
+        "topic": "ai",
+        "date": "2027-01-01T19:35:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      }
     ]
   },
-  "archive_cursor": 138
+  "archive_cursor": 188
 }
