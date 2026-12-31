@@ -105,9 +105,9 @@
         "topic": "other",
         "date": "2027-01-01T11:55:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       },
       {
@@ -115,9 +115,9 @@
         "topic": "ai",
         "date": "2027-01-01T19:35:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       }
     ]
