@@ -120,7 +120,29 @@
           "mastodon": "scheduled"
         }
       }
+    ],
+    "2027-01-02": [
+      {
+        "key": "n5752b1e24dc2",
+        "topic": "computing",
+        "date": "2027-01-02T09:30:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      },
+      {
+        "key": "ne41252db068d",
+        "topic": "ai",
+        "date": "2027-01-02T20:41:00+08:00",
+        "status": {
+          "threads": "reserved",
+          "bluesky": "reserved",
+          "mastodon": "reserved"
+        }
+      }
     ]
   },
-  "archive_cursor": 188
+  "archive_cursor": 178
 }
