@@ -127,9 +127,9 @@
         "topic": "computing",
         "date": "2027-01-02T09:30:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       },
       {
@@ -137,9 +137,9 @@
         "topic": "ai",
         "date": "2027-01-02T20:41:00+08:00",
         "status": {
-          "threads": "reserved",
-          "bluesky": "reserved",
-          "mastodon": "reserved"
+          "threads": "scheduled",
+          "bluesky": "scheduled",
+          "mastodon": "scheduled"
         }
       }
     ]
